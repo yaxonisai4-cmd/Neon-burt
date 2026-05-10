@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON BRUT — La Discoteca</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&display=swap');
+
+:root {
+  --c1: #FF0055;
+  --c2: #00FFAA;
+  --c3: #FFE600;
+  --c4: #0022FF;
+  --bg: #0a0008;
+  --fg: #FFFFF0;
+  --border: 4px solid var(--fg);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Space Mono', monospace;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* ===== COLOR SYNC ===== */
+body.beat1 { --c1:#FF0055; --c2:#00FFAA; --c3:#FFE600; }
+body.beat2 { --c1:#FF6600; --c2:#FF00FF; --c3:#00FFFF; }
+body.beat3 { --c1:#9900FF; --c2:#FFFF00; --c3:#FF0055; }
+body.beat4 { --c1:#00FF55; --c2:#FF0088; --c3:#0066FF; }
+
+/* ===== SCANLINES ===== */
+body::after {
+  content:'';
+  position:fixed;
+  inset:0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+  pointer-events:none;
+  z-index:9999;
+}
+
+/* ===== NAV ===== */
+nav {
+  position:fixed;
+  top:0; left:0; right:0;
+  z-index:1000;
+  background:var(--bg);
+  border-bottom: var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 2rem;
+  height:60px;
+}
+
+.logo {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2rem;
+  color:var(--c1);
+  text-shadow: 3px 3px 0 var(--c3), 6px 6px 0 var(--c4);
+  letter-spacing:4px;
+  animation: logoFlicker 3s infinite;
+}
+
+@keyframes logoFlicker {
+  0%,94%,98%,100%{opacity:1}
+  95%,97%{opacity:0.3}
+}
+
+nav ul { display:flex; gap:1rem; list-style:none; }
+nav a {
+  color:var(--fg);
+  text-decoration:none;
+  font-size:0.7rem;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  border:2px solid transparent;
+  padding:4px 8px;
+  transition:all 0.1s;
+}
+nav a:hover {
+  color:var(--bg);
+  background:var(--fg);
+  border-color:var(--fg);
+}
+
+/* ===== HERO ===== */
+#hero {
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  padding: 80px 3rem 3rem;
+  border-bottom: var(--border);
+  position:relative;
+  overflow:hidden;
+}
+
+.hero-grid {
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(var(--c1) 1px, transparent 1px),
+    linear-gradient(90deg, var(--c1) 1px, transparent 1px);
+  background-size: 60px 60px;
+  opacity:0.04;
+  animation: gridMove 20s linear infinite;
+}
+@keyframes gridMove { to { background-position: 60px 60px; } }
+
+.hero-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size: clamp(4rem, 12vw, 11rem);
+  line-height:0.9;
+  color:var(--fg);
+  position:relative;
+  z-index:2;
+}
+.hero-title span {
+  display:block;
+  color:var(--c1);
+  text-shadow: 5px 5px 0 var(--c4);
+  animation: colorCycle 4s ease-in-out infinite;
+}
+@keyframes colorCycle {
+  0%{color:var(--c1);text-shadow:5px 5px 0 var(--c4)}
+  33%{color:var(--c2);text-shadow:5px 5px 0 var(--c1)}
+  66%{color:var(--c3);text-shadow:5px 5px 0 var(--c2)}
+  100%{color:var(--c1);text-shadow:5px 5px 0 var(--c4)}
+}
+
+.hero-sub {
+  font-size:1.1rem;
+  margin-top:2rem;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  border:3px solid var(--c2);
+  padding:10px 20px;
+  display:inline-block;
+  position:relative;
+  z-index:2;
+  color:var(--c2);
+  animation: borderPulse 2s infinite;
+}
+@keyframes borderPulse {
+  0%,100%{border-color:var(--c2);color:var(--c2)}
+  50%{border-color:var(--c3);color:var(--c3)}
+}
+
+.hero-open {
+  position:absolute;
+  right:3rem;
+  top:50%;
+  transform:translateY(-50%);
+  text-align:center;
+  z-index:2;
+}
+.open-badge {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:5rem;
+  line-height:1;
+  animation: badgeSpin 8s linear infinite;
+}
+.open-badge.open { color:var(--c2); }
+.open-badge.closed { color:var(--c1); }
+
+@keyframes badgeSpin {
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.05)}
+}
+
+/* ===== SECTIONS ===== */
+section {
+  padding: 4rem 3rem;
+  border-bottom: var(--border);
+}
+
+.section-label {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:0.85rem;
+  letter-spacing:6px;
+  color:var(--c3);
+  text-transform:uppercase;
+  margin-bottom:1rem;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+}
+.section-label::after {
+  content:'';
+  flex:1;
+  height:2px;
+  background:var(--c3);
+}
+
+.section-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height:1;
+  margin-bottom:2rem;
+}
+
+/* ===== PLAYER ===== */
+#player {
+  background: var(--bg);
+}
+
+.player-box {
+  border: var(--border);
+  padding:2rem;
+  position:relative;
+  overflow:hidden;
+}
+
+.player-box::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background: linear-gradient(135deg, var(--c1) 0%, transparent 50%, var(--c4) 100%);
+  opacity:0.07;
+  pointer-events:none;
+}
+
+.now-playing {
+  display:flex;
+  align-items:center;
+  gap:2rem;
+  margin-bottom:2rem;
+  flex-wrap:wrap;
+}
+
+.vinyl {
+  width:100px;
+  height:100px;
+  border-radius:50%;
+  background: conic-gradient(#111 0deg, #222 10deg, #111 20deg, #222 30deg, #111 40deg, #222 50deg, #111 60deg, #222 70deg, #111 80deg, #222 90deg, #111 100deg, #222 110deg, #111 120deg, #222 130deg, #111 140deg, #222 150deg, #111 160deg, #222 170deg, #111 180deg, #222 190deg, #111 200deg, #222 210deg, #111 220deg, #222 230deg, #111 240deg, #222 250deg, #111 260deg, #222 270deg, #111 280deg, #222 290deg, #111 300deg, #222 310deg, #111 320deg, #222 330deg, #111 340deg, #222 350deg);
+  border:4px solid var(--fg);
+  position:relative;
+  flex-shrink:0;
+  transition: animation 0.3s;
+}
+.vinyl.playing { animation: spin 3s linear infinite; }
+.vinyl::after {
+  content:'';
+  position:absolute;
+  top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  width:22px; height:22px;
+  background:var(--c1);
+  border-radius:50%;
+  border:3px solid var(--fg);
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.track-info { flex:1; }
+.track-name {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2.5rem;
+  line-height:1;
+  color:var(--c2);
+}
+.track-artist { font-size:0.85rem; letter-spacing:3px; color:var(--fg); opacity:0.7; margin-top:4px; }
+
+.playlist-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap:8px;
+  margin-bottom:2rem;
+}
+
+.track-btn {
+  background:transparent;
+  border: 2px solid var(--fg);
+  color:var(--fg);
+  font-family:'Space Mono',monospace;
+  font-size:0.7rem;
+  padding:10px 14px;
+  text-align:left;
+  cursor:pointer;
+  transition:all 0.1s;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.track-btn:hover, .track-btn.active {
+  background:var(--c1);
+  border-color:var(--c1);
+  color:var(--bg);
+}
+.track-btn .tnum { font-size:0.6rem; opacity:0.5; }
+
+.player-controls {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+.ctrl-btn {
+  background:transparent;
+  border: 3px solid var(--fg);
+  color:var(--fg);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1rem;
+  letter-spacing:2px;
+  padding:10px 20px;
+  cursor:pointer;
+  transition:all 0.1s;
+}
+.ctrl-btn:hover {
+  background:var(--fg);
+  color:var(--bg);
+}
+.ctrl-btn.primary {
+  background:var(--c1);
+  border-color:var(--c1);
+  color:var(--fg);
+}
+.ctrl-btn.primary:hover { background:var(--fg); color:var(--bg); }
+
+.volume-wrap { display:flex; align-items:center; gap:8px; font-size:0.75rem; }
+input[type=range] {
+  -webkit-appearance:none;
+  width:100px;
+  height:4px;
+  background: var(--fg);
+  outline:none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none;
+  width:14px; height:14px;
+  background:var(--c1);
+  border:2px solid var(--fg);
+  cursor:pointer;
+}
+
+/* ===== EQUALIZER ===== */
+.eq-bars {
+  display:flex;
+  gap:3px;
+  height:50px;
+  align-items:flex-end;
+  margin-top:1rem;
+}
+.eq-bar {
+  width:8px;
+  background: var(--c1);
+  animation: eqAnimate 0.5s ease-in-out infinite alternate;
+}
+.eq-bar:nth-child(2){animation-delay:0.1s;background:var(--c2)}
+.eq-bar:nth-child(3){animation-delay:0.2s;background:var(--c3)}
+.eq-bar:nth-child(4){animation-delay:0.05s;background:var(--c1)}
+.eq-bar:nth-child(5){animation-delay:0.15s;background:var(--c2)}
+.eq-bar:nth-child(6){animation-delay:0.25s;background:var(--c3)}
+.eq-bar:nth-child(7){animation-delay:0.08s;background:var(--c1)}
+.eq-bar:nth-child(8){animation-delay:0.18s;background:var(--c2)}
+.eq-bar.paused { animation: none; height:4px !important; }
+@keyframes eqAnimate {
+  0%{height:8px}
+  100%{height:var(--h, 40px)}
+}
+
+/* ===== REQUEST SONG ===== */
+.request-box {
+  display:flex;
+  gap:0;
+  margin-top:2rem;
+}
+.request-box input {
+  flex:1;
+  background:transparent;
+  border: 3px solid var(--fg);
+  border-right:none;
+  color:var(--fg);
+  font-family:'Space Mono',monospace;
+  font-size:0.85rem;
+  padding:14px 16px;
+  outline:none;
+}
+.request-box input::placeholder { opacity:0.4; }
+.request-box button {
+  background:var(--c3);
+  border: 3px solid var(--c3);
+  color:var(--bg);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.1rem;
+  letter-spacing:2px;
+  padding:0 24px;
+  cursor:pointer;
+  transition:all 0.1s;
+}
+.request-box button:hover { background:var(--fg); border-color:var(--fg); }
+
+/* ===== HORARIOS ===== */
+#horarios { background:#050003; }
+
+.schedule-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap:0;
+  border:var(--border);
+}
+.day-card {
+  padding:1.5rem 1rem;
+  border-right: 2px solid var(--fg);
+  border-bottom: 2px solid var(--fg);
+  position:relative;
+  overflow:hidden;
+}
+.day-card:last-child { border-right:none; }
+.day-card.open-day::before {
+  content:'';
+  position:absolute;
+  top:0; left:0;
+  width:4px; height:100%;
+  background:var(--c2);
+}
+.day-card.closed-day::before {
+  content:'';
+  position:absolute;
+  top:0; left:0;
+  width:4px; height:100%;
+  background:var(--c1);
+}
+.day-name {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.8rem;
+  color:var(--fg);
+  display:block;
+}
+.day-hours { font-size:0.75rem; color:var(--c2); letter-spacing:2px; margin-top:4px; }
+.day-closed { font-size:0.75rem; color:var(--c1); letter-spacing:2px; margin-top:4px; }
+.day-tag {
+  display:inline-block;
+  font-size:0.6rem;
+  letter-spacing:2px;
+  padding:2px 8px;
+  margin-top:8px;
+  text-transform:uppercase;
+  font-weight:700;
+}
+.day-tag.hot { background:var(--c1); color:var(--fg); }
+.day-tag.cool { background:var(--c2); color:var(--bg); }
+.day-tag.mega { background:var(--c3); color:var(--bg); animation: tagPulse 1s infinite; }
+@keyframes tagPulse { 50%{transform:scale(1.05)} }
+
+.today-highlight {
+  border:3px solid var(--c3) !important;
+  box-shadow: inset 0 0 30px rgba(255,230,0,0.05);
+}
+
+/* ===== PRECIOS ===== */
+#precios {}
+
+.price-cols {
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:2rem;
+}
+@media(max-width:640px){ .price-cols{grid-template-columns:1fr} }
+
+.price-table {
+  border:var(--border);
+}
+.price-table-head {
+  background:var(--fg);
+  color:var(--bg);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.4rem;
+  letter-spacing:3px;
+  padding:12px 20px;
+}
+.price-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 20px;
+  border-bottom: 2px solid rgba(255,255,240,0.1);
+  font-size:0.8rem;
+}
+.price-row:last-child { border-bottom:none; }
+.price-row:hover { background: rgba(255,255,240,0.03); }
+.price-name { letter-spacing:1px; }
+.price-val {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.4rem;
+  color:var(--c2);
+}
+.price-row.featured {
+  background:rgba(255,0,85,0.1);
+}
+.price-row.featured .price-val { color:var(--c1); }
+
+/* ===== BEBIDAS ===== */
+#bebidas { background:#050003; }
+
+.drinks-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap:0;
+  border:var(--border);
+}
+.drink-card {
+  padding:1.5rem;
+  border-right:2px solid var(--fg);
+  border-bottom:2px solid var(--fg);
+  transition:all 0.2s;
+  cursor:default;
+  position:relative;
+  overflow:hidden;
+}
+.drink-card::before {
+  content:'';
+  position:absolute;
+  bottom:0; left:0; right:0;
+  height:0;
+  background:var(--c1);
+  transition:height 0.3s;
+  z-index:0;
+}
+.drink-card:hover::before { height:100%; }
+.drink-card:hover { color:var(--fg); }
+.drink-card > * { position:relative; z-index:1; }
+.drink-emoji { font-size:2.5rem; display:block; margin-bottom:8px; }
+.drink-name {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.3rem;
+  color:var(--fg);
+}
+.drink-desc { font-size:0.65rem; opacity:0.6; line-height:1.4; margin-top:4px; }
+.drink-price {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.5rem;
+  color:var(--c3);
+  margin-top:8px;
+}
+
+/* ===== HAMBURGUESAS ===== */
+#menu {}
+
+.burger-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap:0;
+  border:var(--border);
+}
+.burger-card {
+  padding:2rem;
+  border-right:2px solid var(--fg);
+  border-bottom:2px solid var(--fg);
+  position:relative;
+}
+.burger-img { font-size:4rem; display:block; margin-bottom:12px; }
+.burger-name {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.8rem;
+  color:var(--c2);
+  line-height:1;
+}
+.burger-desc { font-size:0.72rem; line-height:1.5; opacity:0.7; margin:8px 0; }
+.burger-price {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2rem;
+  color:var(--c3);
+}
+.burger-tag {
+  position:absolute;
+  top:1.5rem; right:1.5rem;
+  background:var(--c1);
+  color:var(--fg);
+  font-size:0.6rem;
+  font-weight:700;
+  letter-spacing:2px;
+  padding:3px 8px;
+  text-transform:uppercase;
+}
+
+/* ===== FOTOS ===== */
+#fotos { background:#050003; }
+
+.photo-grid {
+  display:grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: 300px 200px;
+  gap:4px;
+}
+.photo-cell {
+  background: var(--bg);
+  border: 2px solid rgba(255,255,240,0.15);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:4rem;
+  position:relative;
+  overflow:hidden;
+  transition:all 0.3s;
+}
+.photo-cell:hover { border-color:var(--c1); transform:scale(1.01); }
+.photo-cell.big { grid-row:span 2; font-size:6rem; }
+.photo-caption {
+  position:absolute;
+  bottom:0; left:0; right:0;
+  background: linear-gradient(transparent, rgba(0,0,0,0.9));
+  padding:12px;
+  font-size:0.7rem;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  opacity:0;
+  transition:opacity 0.3s;
+}
+.photo-cell:hover .photo-caption { opacity:1; }
+.photo-bg {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:inherit;
+}
+.photo-cell-1 { background: radial-gradient(ellipse at center, #1a0030 0%, #050003 100%); }
+.photo-cell-2 { background: radial-gradient(ellipse at center, #001a20 0%, #050003 100%); }
+.photo-cell-3 { background: radial-gradient(ellipse at center, #200010 0%, #050003 100%); }
+.photo-cell-4 { background: radial-gradient(ellipse at center, #1a1500 0%, #050003 100%); }
+.photo-cell-5 { background: radial-gradient(ellipse at center, #001530 0%, #050003 100%); }
+
+/* ===== UBICACION ===== */
+#ubicacion {}
+
+.location-box {
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:3rem;
+}
+@media(max-width:700px){.location-box{grid-template-columns:1fr}}
+
+.map-fake {
+  border:var(--border);
+  height:300px;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#080010;
+}
+.map-fake::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(var(--c4) 1px, transparent 1px),
+    linear-gradient(90deg, var(--c4) 1px, transparent 1px);
+  background-size:30px 30px;
+  opacity:0.15;
+}
+.map-pin {
+  font-size:3rem;
+  animation:pinBounce 1.5s ease-in-out infinite;
+  position:relative;
+  z-index:2;
+}
+@keyframes pinBounce {
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-12px)}
+}
+.map-label {
+  position:absolute;
+  bottom:1rem;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--c1);
+  color:var(--fg);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1rem;
+  letter-spacing:3px;
+  padding:6px 16px;
+  white-space:nowrap;
+  z-index:2;
+}
+.location-info { display:flex; flex-direction:column; gap:1.5rem; }
+.info-row { border-left:4px solid var(--c2); padding-left:1.5rem; }
+.info-label { font-size:0.65rem; letter-spacing:3px; color:var(--c2); text-transform:uppercase; margin-bottom:4px; }
+.info-val { font-size:0.95rem; line-height:1.5; }
+
+/* ===== RESERVACIONES ===== */
+#reservaciones { background:#050003; }
+
+.reserve-form {
+  border:var(--border);
+  padding:2rem;
+  max-width:700px;
+}
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1rem;
+  margin-bottom:1rem;
+}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+.form-field { display:flex; flex-direction:column; gap:6px; }
+.form-field label { font-size:0.65rem; letter-spacing:3px; text-transform:uppercase; color:var(--c3); }
+.form-field input, .form-field select, .form-field textarea {
+  background:transparent;
+  border:2px solid var(--fg);
+  color:var(--fg);
+  font-family:'Space Mono',monospace;
+  font-size:0.85rem;
+  padding:12px 14px;
+  outline:none;
+  transition:border-color 0.2s;
+}
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color:var(--c2); }
+.form-field select option { background:var(--bg); }
+.form-field textarea { resize:vertical; min-height:80px; }
+.reserve-btn {
+  width:100%;
+  background:var(--c1);
+  border:3px solid var(--c1);
+  color:var(--fg);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.5rem;
+  letter-spacing:4px;
+  padding:16px;
+  cursor:pointer;
+  transition:all 0.2s;
+  margin-top:1rem;
+}
+.reserve-btn:hover { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+
+/* ===== PLAYLISTS ===== */
+#playlists {}
+
+.playlist-cards {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap:0;
+  border:var(--border);
+}
+.pl-card {
+  padding:2rem 1.5rem;
+  border-right:2px solid var(--fg);
+  border-bottom:2px solid var(--fg);
+  position:relative;
+  overflow:hidden;
+}
+.pl-day {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1rem;
+  letter-spacing:4px;
+  color:var(--c3);
+}
+.pl-name {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2rem;
+  line-height:1;
+  margin:6px 0;
+  color:var(--fg);
+}
+.pl-genre { font-size:0.65rem; letter-spacing:3px; text-transform:uppercase; color:var(--c2); }
+.pl-dj { font-size:0.75rem; opacity:0.6; margin-top:8px; }
+.pl-emoji { font-size:2rem; margin-bottom:8px; display:block; }
+
+/* ===== AI ASSISTANT ===== */
+#assistant-btn {
+  position:fixed;
+  bottom:2rem;
+  right:2rem;
+  z-index:2000;
+  width:70px;
+  height:70px;
+  background:var(--c1);
+  border:4px solid var(--fg);
+  color:var(--fg);
+  font-size:2rem;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all 0.2s;
+  box-shadow: 6px 6px 0 var(--c3);
+  animation: assistantPulse 2s ease-in-out infinite;
+}
+@keyframes assistantPulse {
+  0%,100%{transform:scale(1);box-shadow:6px 6px 0 var(--c3)}
+  50%{transform:scale(1.05);box-shadow:8px 8px 0 var(--c3)}
+}
+#assistant-btn:hover { background:var(--fg); color:var(--bg); }
+
+#assistant-panel {
+  position:fixed;
+  bottom:7rem;
+  right:2rem;
+  width:380px;
+  max-height:600px;
+  background:var(--bg);
+  border:4px solid var(--fg);
+  z-index:2000;
+  display:none;
+  flex-direction:column;
+  box-shadow: 8px 8px 0 var(--c1);
+}
+#assistant-panel.open { display:flex; }
+
+.panel-header {
+  background:var(--fg);
+  color:var(--bg);
+  padding:14px 18px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.3rem;
+  letter-spacing:3px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.panel-close {
+  cursor:pointer;
+  font-size:1rem;
+  background:none;
+  border:none;
+  color:var(--bg);
+  font-weight:900;
+  font-size:1.2rem;
+}
+
+.chat-messages {
+  flex:1;
+  overflow-y:auto;
+  padding:1rem;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  max-height:380px;
+}
+.chat-messages::-webkit-scrollbar { width:4px; }
+.chat-messages::-webkit-scrollbar-thumb { background:var(--c1); }
+
+.msg {
+  padding:10px 14px;
+  font-size:0.78rem;
+  line-height:1.5;
+  max-width:85%;
+}
+.msg.bot {
+  border-left:4px solid var(--c2);
+  background:rgba(0,255,170,0.05);
+  align-self:flex-start;
+}
+.msg.user {
+  border-right:4px solid var(--c1);
+  background:rgba(255,0,85,0.05);
+  align-self:flex-end;
+  text-align:right;
+}
+.msg-typing {
+  border-left:4px solid var(--c3);
+  background:rgba(255,230,0,0.05);
+  align-self:flex-start;
+  padding:10px 14px;
+  font-size:1.2rem;
+  animation:blink 1s infinite;
+}
+@keyframes blink { 50%{opacity:0.3} }
+
+.chat-input-wrap {
+  display:flex;
+  border-top:3px solid var(--fg);
+}
+.chat-input-wrap input {
+  flex:1;
+  background:transparent;
+  border:none;
+  color:var(--fg);
+  font-family:'Space Mono',monospace;
+  font-size:0.78rem;
+  padding:12px 14px;
+  outline:none;
+}
+.chat-input-wrap button {
+  background:var(--c1);
+  border:none;
+  color:var(--fg);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1rem;
+  letter-spacing:2px;
+  padding:0 16px;
+  cursor:pointer;
+}
+
+.quick-btns {
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  padding:8px 12px;
+  border-top:2px solid rgba(255,255,240,0.1);
+}
+.quick-btn {
+  background:transparent;
+  border:1px solid rgba(255,255,240,0.3);
+  color:var(--fg);
+  font-family:'Space Mono',monospace;
+  font-size:0.6rem;
+  padding:4px 8px;
+  cursor:pointer;
+  transition:all 0.1s;
+}
+.quick-btn:hover { background:var(--fg); color:var(--bg); }
+
+/* ===== STROBE FLASH ===== */
+.strobe {
+  position:fixed;
+  inset:0;
+  background:white;
+  pointer-events:none;
+  z-index:9998;
+  opacity:0;
+  transition:opacity 0.05s;
+}
+
+/* ===== TOAST ===== */
+.toast {
+  position:fixed;
+  top:80px;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--c3);
+  color:var(--bg);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.1rem;
+  letter-spacing:3px;
+  padding:12px 24px;
+  z-index:5000;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.3s;
+}
+.toast.show { opacity:1; }
+
+/* ===== FOOTER ===== */
+footer {
+  padding:3rem;
+  border-top:var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:1rem;
+}
+.footer-logo {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:3rem;
+  color:var(--c1);
+  text-shadow:3px 3px 0 var(--c4);
+}
+.footer-info { font-size:0.7rem; letter-spacing:2px; opacity:0.5; }
+
+/* ===== ANIMATIONS ON MUSIC ===== */
+body.music-on {
+  animation: bgPulse 2s ease-in-out infinite;
+}
+@keyframes bgPulse {
+  0%,100%{background:#0a0008}
+  50%{background:#0e0010}
+}
+
+@media(max-width:768px){
+  nav ul { display:none; }
+  .price-cols { grid-template-columns:1fr; }
+  .photo-grid { grid-template-columns:1fr 1fr; grid-template-rows:200px 200px 150px; }
+  .photo-cell.big { grid-row:span 1; }
+  #assistant-panel { width:calc(100vw - 2rem); right:1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- STROBE -->
+<div class="strobe" id="strobe"></div>
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">NEON BRUT</div>
+  <ul>
+    <li><a href="#player">🎵 MÚSICA</a></li>
+    <li><a href="#horarios">⏰ HORARIOS</a></li>
+    <li><a href="#precios">💸 PRECIOS</a></li>
+    <li><a href="#bebidas">🍹 BEBIDAS</a></li>
+    <li><a href="#menu">🍔 MENÚ</a></li>
+    <li><a href="#fotos">📸 FOTOS</a></li>
+    <li><a href="#reservaciones">🎟 RESERVAR</a></li>
+    <li><a href="#ubicacion">📍 UBICACIÓN</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-title">
+    NEON<br>
+    <span>BRUT</span>
+    CLUB
+  </div>
+  <div class="hero-sub">⚡ La Discoteca Más Brutal de la Ciudad ⚡</div>
+  <div class="hero-open">
+    <div class="open-badge" id="openBadge">●</div>
+    <div id="openText" style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:3px;margin-top:8px;"></div>
+    <div id="openHours" style="font-size:0.7rem;letter-spacing:2px;opacity:0.7;margin-top:4px;"></div>
+  </div>
+</section>
+
+<!-- PLAYER -->
+<section id="player">
+  <div class="section-label">02 — Música en Vivo</div>
+  <div class="section-title">SUENA <span style="color:var(--c1)">AHORA</span></div>
+  <div class="player-box">
+    <div class="now-playing">
+      <div class="vinyl" id="vinyl"></div>
+      <div class="track-info">
+        <div class="track-name" id="trackName">— Selecciona una Canción —</div>
+        <div class="track-artist" id="trackArtist">NEON BRUT PLAYLIST</div>
+      </div>
+      <div class="eq-bars" id="eqBars">
+        <div class="eq-bar paused" style="--h:45px"></div>
+        <div class="eq-bar paused" style="--h:30px"></div>
+        <div class="eq-bar paused" style="--h:50px"></div>
+        <div class="eq-bar paused" style="--h:20px"></div>
+        <div class="eq-bar paused" style="--h:40px"></div>
+        <div class="eq-bar paused" style="--h:35px"></div>
+        <div class="eq-bar paused" style="--h:48px"></div>
+        <div class="eq-bar paused" style="--h:25px"></div>
+      </div>
+    </div>
+
+    <div class="playlist-grid" id="playlistGrid"></div>
+
+    <div class="player-controls">
+      <button class="ctrl-btn" onclick="prevTrack()">⏮ PREV</button>
+      <button class="ctrl-btn primary" id="playBtn" onclick="togglePlay()">▶ PLAY</button>
+      <button class="ctrl-btn" onclick="nextTrack()">NEXT ⏭</button>
+      <div class="volume-wrap">
+        🔊 <input type="range" id="volSlider" min="0" max="1" step="0.01" value="0.7" oninput="setVolume(this.value)">
+      </div>
+    </div>
+
+    <div class="request-box">
+      <input type="text" id="songRequest" placeholder="🎵 Pide tu canción al DJ..." />
+      <button onclick="requestSong()">PEDIR AL DJ</button>
+    </div>
+  </div>
+</section>
+
+<!-- HORARIOS -->
+<section id="horarios">
+  <div class="section-label">03 — Cuándo Abrir</div>
+  <div class="section-title">HORARIOS</div>
+  <div class="schedule-grid" id="scheduleGrid"></div>
+  <p style="margin-top:1.5rem;font-size:0.75rem;opacity:0.5;letter-spacing:2px;">* LOS VIERNES Y SÁBADOS LA FIESTA NO TERMINA. ZONA VIP DISPONIBLE TODOS LOS DÍAS ABIERTOS.</p>
+</section>
+
+<!-- PRECIOS -->
+<section id="precios">
+  <div class="section-label">04 — Lo Que Cuesta</div>
+  <div class="section-title">PRECIOS</div>
+  <div class="price-cols">
+    <div class="price-table">
+      <div class="price-table-head">🎟 ENTRADA</div>
+      <div class="price-row featured">
+        <span class="price-name">VIERNES (General)</span>
+        <span class="price-val">$120</span>
+      </div>
+      <div class="price-row featured">
+        <span class="price-name">SÁBADO (General)</span>
+        <span class="price-val">$150</span>
+      </div>
+      <div class="price-row">
+        <span class="price-name">JUEVES (General)</span>
+        <span class="price-val">$80</span>
+      </div>
+      <div class="price-row">
+        <span class="price-name">MIÉRCOLES</span>
+        <span class="price-val">$60</span>
+      </div>
+      <div class="price-row" style="background:rgba(0,255,170,0.06)">
+        <span class="price-name">ZONA VIP (mesa)</span>
+        <span class="price-val" style="color:var(--c2)">$800+</span>
+      </div>
+      <div class="price-row">
+        <span class="price-name">Lista de invitados</span>
+        <span class="price-val" style="color:var(--c2)">GRATIS</span>
+      </div>
+      <div class="price-row">
+        <span class="price-name">Ladies Night Miércoles</span>
+        <span class="price-val" style="color:var(--c2)">GRATIS</span>
+      </div>
+    </div>
+    <div class="price-table">
+      <div class="price-table-head">🥃 BEBIDAS ESPECIALES</div>
+      <div class="price-row">
+        <span class="price-name">Botella Vodka</span>
+        <span class="price-val">$650</span>
+      </div>
+      <div class="price-row">
+        <span class="price-name">Botella Whisky</span>
+        <span class="price-val">$750</span>
+      </div>
+      <div class="price-row">
+        <span class="price-name">Botella Ron</span>
+        <span class="price-val">$600</span>
+      </div>
+      <div class="price-row">
+        <span class="price-name">Botella Tequila</span>
+        <span class="price-val">$700</span>
+      </div>
+      <div class="price-row featured">
+        <span class="price-name">Pack VIP (3 botellas)</span>
+        <span class="price-val">$1,800</span>
+      </div>
+      <div class="price-row">
+        <span class="price-name">Cocteles</span>
+        <span class="price-val">$90-150</span>
+      </div>
+      <div class="price-row">
+        <span class="price-name">Cerveza</span>
+        <span class="price-val">$60</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BEBIDAS -->
+<section id="bebidas">
+  <div class="section-label">05 — El Bar</div>
+  <div class="section-title">BEBIDAS</div>
+  <div class="drinks-grid">
+    <div class="drink-card">
+      <span class="drink-emoji">🍹</span>
+      <div class="drink-name">NEON SHOT</div>
+      <div class="drink-desc">Vodka + Blue Curaçao + Limón. Nuestro signature.</div>
+      <div class="drink-price">$110</div>
+    </div>
+    <div class="drink-card">
+      <span class="drink-emoji">🥂</span>
+      <div class="drink-name">BRUT FIZZ</div>
+      <div class="drink-desc">Champagne + Frutos rojos + Menta fresca</div>
+      <div class="drink-price">$140</div>
+    </div>
+    <div class="drink-card">
+      <span class="drink-emoji">🍸</span>
+      <div class="drink-name">DARK MATTER</div>
+      <div class="drink-desc">Whisky + Amaro + Bitters + Naranja</div>
+      <div class="drink-price">$130</div>
+    </div>
+    <div class="drink-card">
+      <span class="drink-emoji">🌊</span>
+      <div class="drink-name">TIDAL WAVE</div>
+      <div class="drink-desc">Ron + Coco + Piña + Hielo triturado</div>
+      <div class="drink-price">$120</div>
+    </div>
+    <div class="drink-card">
+      <span class="drink-emoji">🔥</span>
+      <div class="drink-name">FIRE STARTER</div>
+      <div class="drink-desc">Tequila + Jalapeño + Sangrita + Sal</div>
+      <div class="drink-price">$115</div>
+    </div>
+    <div class="drink-card">
+      <span class="drink-emoji">💜</span>
+      <div class="drink-name">VIOLET HAZE</div>
+      <div class="drink-desc">Ginebra + Lavanda + Limón + Soda</div>
+      <div class="drink-price">$125</div>
+    </div>
+    <div class="drink-card">
+      <span class="drink-emoji">⚡</span>
+      <div class="drink-name">ENERGY RUSH</div>
+      <div class="drink-desc">Vodka + Red Bull + Lima. Para toda la noche.</div>
+      <div class="drink-price">$100</div>
+    </div>
+    <div class="drink-card">
+      <span class="drink-emoji">🍺</span>
+      <div class="drink-name">CERVEZA</div>
+      <div class="drink-desc">Nacional o importada bien fría</div>
+      <div class="drink-price">$60</div>
+    </div>
+  </div>
+</section>
+
+<!-- MENÚ HAMBURGUESAS -->
+<section id="menu">
+  <div class="section-label">06 — Algo para Comer</div>
+  <div class="section-title">MENÚ <span style="color:var(--c3)">BRUT</span></div>
+  <div class="burger-grid">
+    <div class="burger-card">
+      <span class="burger-img">🍔</span>
+      <div class="burger-tag">⭐ CLÁSICA</div>
+      <div class="burger-name">THE BRUT</div>
+      <div class="burger-desc">200g res angus, cheddar añejo, lechuga, tomate, cebolla caramelizada, salsa house</div>
+      <div class="burger-price">$160</div>
+    </div>
+    <div class="burger-card">
+      <span class="burger-img">🔥</span>
+      <div class="burger-tag">🌶 PICANTE</div>
+      <div class="burger-name">NEON FIRE</div>
+      <div class="burger-desc">200g res + chorizo, jalapeños, queso pepper jack, sriracha mayo, pan brioche tostado</div>
+      <div class="burger-price">$180</div>
+    </div>
+    <div class="burger-card">
+      <span class="burger-img">🖤</span>
+      <div class="burger-tag">💎 VIP</div>
+      <div class="burger-name">BLACKOUT</div>
+      <div class="burger-desc">250g doble res, trufa negra, queso brie fundido, bacon crocante, cebolla crispy, pan negro</div>
+      <div class="burger-price">$240</div>
+    </div>
+    <div class="burger-card">
+      <span class="burger-img">🌿</span>
+      <div class="burger-tag">🌱 VEGGIE</div>
+      <div class="burger-name">GREEN BEAT</div>
+      <div class="burger-desc">Medallón de legumbres, aguacate, queso manchego, espinacas, salsa de yogurt</div>
+      <div class="burger-price">$155</div>
+    </div>
+    <div class="burger-card">
+      <span class="burger-img">🐔</span>
+      <div class="burger-name">FRIED SOUL</div>
+      <div class="burger-desc">Pechuga crujiente al buttermilk, coleslaw, pepinillos, salsa honey mustard</div>
+      <div class="burger-price">$150</div>
+    </div>
+    <div class="burger-card">
+      <span class="burger-img">🍟</span>
+      <div class="burger-name">SIDES</div>
+      <div class="burger-desc">Papas fritas • Papas gajo • Aros de cebolla • Nachos con queso</div>
+      <div class="burger-price">$60-90</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOTOS -->
+<section id="fotos">
+  <div class="section-label">07 — El Lugar</div>
+  <div class="section-title">EL LOCAL</div>
+  <div class="photo-grid">
+    <div class="photo-cell photo-cell-1 big">
+      <div class="photo-bg">🪩</div>
+      <div class="photo-caption">Pista principal — 2000 personas</div>
+    </div>
+    <div class="photo-cell photo-cell-2">
+      <div class="photo-bg">💎</div>
+      <div class="photo-caption">Zona VIP</div>
+    </div>
+    <div class="photo-cell photo-cell-3">
+      <div class="photo-bg">🥃</div>
+      <div class="photo-caption">El Bar</div>
+    </div>
+    <div class="photo-cell photo-cell-4">
+      <div class="photo-bg">🎧</div>
+      <div class="photo-caption">Cabina del DJ</div>
+    </div>
+    <div class="photo-cell photo-cell-5">
+      <div class="photo-bg">✨</div>
+      <div class="photo-caption">Terraza</div>
+    </div>
+  </div>
+  <p style="margin-top:1rem;font-size:0.65rem;opacity:0.4;letter-spacing:2px;">CAPACIDAD: 2,000 PERSONAS · ZONA VIP: 200 · BARRAS: 4 · PISOS: 2</p>
+</section>
+
+<!-- PLAYLISTS -->
+<section id="playlists">
+  <div class="section-label">08 — Esta Semana</div>
+  <div class="section-title">PLAYLISTS <span style="color:var(--c2)">DEL DJ</span></div>
+  <div class="playlist-cards">
+    <div class="pl-card">
+      <span class="pl-emoji">💃</span>
+      <div class="pl-day">MIÉRCOLES</div>
+      <div class="pl-name">LADIES NIGHT</div>
+      <div class="pl-genre">Reggaeton · Pop Latino</div>
+      <div class="pl-dj">DJ Valentina</div>
+    </div>
+    <div class="pl-card">
+      <span class="pl-emoji">🔥</span>
+      <div class="pl-day">JUEVES</div>
+      <div class="pl-name">THROWBACK</div>
+      <div class="pl-genre">2000s · Rock en Español · Hip-Hop</div>
+      <div class="pl-dj">DJ Retro King</div>
+    </div>
+    <div class="pl-card" style="border:3px solid var(--c1);">
+      <span class="pl-emoji">⚡</span>
+      <div class="pl-day">VIERNES</div>
+      <div class="pl-name">VOLTAGE</div>
+      <div class="pl-genre">Electrónica · Tech House · EDM</div>
+      <div class="pl-dj">DJ Marco Z</div>
+    </div>
+    <div class="pl-card" style="border:3px solid var(--c3);">
+      <span class="pl-emoji">💥</span>
+      <div class="pl-day">SÁBADO</div>
+      <div class="pl-name">MAXIMUM</div>
+      <div class="pl-genre">Urban · Reggaeton · Trap · Dembow</div>
+      <div class="pl-dj">DJ Brut Master</div>
+    </div>
+    <div class="pl-card">
+      <span class="pl-emoji">🌅</span>
+      <div class="pl-day">DOMINGO</div>
+      <div class="pl-name">SUNRISE</div>
+      <div class="pl-genre">Afrobeats · Latin House</div>
+      <div class="pl-dj">DJ Sunfire</div>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVACIONES -->
+<section id="reservaciones">
+  <div class="section-label">09 — Reservar</div>
+  <div class="section-title">RESERVAR <span style="color:var(--c1)">MESA</span></div>
+  <div class="reserve-form">
+    <div class="form-grid">
+      <div class="form-field">
+        <label>Nombre completo</label>
+        <input type="text" id="resNombre" placeholder="Tu nombre">
+      </div>
+      <div class="form-field">
+        <label>Teléfono / WhatsApp</label>
+        <input type="tel" id="resTel" placeholder="+52 55 0000 0000">
+      </div>
+      <div class="form-field">
+        <label>Fecha</label>
+        <input type="date" id="resFecha">
+      </div>
+      <div class="form-field">
+        <label>Número de personas</label>
+        <input type="number" id="resPersonas" min="1" max="20" placeholder="¿Cuántos van?">
+      </div>
+      <div class="form-field">
+        <label>Tipo de mesa</label>
+        <select id="resMesa">
+          <option value="">Selecciona...</option>
+          <option value="general">General — Área de pista</option>
+          <option value="vip">VIP — Zona exclusiva</option>
+          <option value="terraza">Terraza</option>
+          <option value="privado">Salón Privado</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Ocasión especial</label>
+        <select id="resOcasion">
+          <option value="">Sin ocasión especial</option>
+          <option value="cumple">🎂 Cumpleaños</option>
+          <option value="aniver">💍 Aniversario</option>
+          <option value="empresa">🏢 Evento de empresa</option>
+          <option value="despedida">🥂 Despedida de soltero/a</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-field">
+      <label>Notas adicionales</label>
+      <textarea id="resNotas" placeholder="Peticiones especiales, decoración, bebidas de bienvenida..."></textarea>
+    </div>
+    <button class="reserve-btn" onclick="submitReservation()">⚡ CONFIRMAR RESERVACIÓN ⚡</button>
+  </div>
+</section>
+
+<!-- UBICACION -->
+<section id="ubicacion">
+  <div class="section-label">10 — Dónde Estamos</div>
+  <div class="section-title">UBICACIÓN</div>
+  <div class="location-box">
+    <div class="map-fake">
+      <div class="map-pin">📍</div>
+      <div class="map-label">NEON BRUT CLUB</div>
+    </div>
+    <div class="location-info">
+      <div class="info-row">
+        <div class="info-label">Dirección</div>
+        <div class="info-val">Av. Insurgentes Sur 1602, Col. Crédito Constructor, CDMX</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">Metro más cercano</div>
+        <div class="info-val">🚇 Zapata (Línea 3) — 5 min a pie</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">Estacionamiento</div>
+        <div class="info-val">🅿 Valet parking disponible · $80 toda la noche</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">Contacto</div>
+        <div class="info-val">📱 +52 55 8800 1234<br>📧 hola@neonbrut.mx<br>📸 @neonbrutclub</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">Código de vestimenta</div>
+        <div class="info-val">Casual-Formal. No shorts, no tenis deportivos. VIP: formal.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NEON BRUT</div>
+  <div class="footer-info">
+    © 2025 NEON BRUT CLUB · CDMX<br>
+    +18 · BEBER CON RESPONSABILIDAD
+  </div>
+  <div style="font-size:2rem">⚡🪩🔥</div>
+</footer>
+
+<!-- AI ASSISTANT -->
+<button id="assistant-btn" onclick="toggleAssistant()">🤖</button>
+<div id="assistant-panel">
+  <div class="panel-header">
+    <span>⚡ BRUT AI — Tu guía de noche</span>
+    <button class="panel-close" onclick="toggleAssistant()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="quick-btns">
+    <button class="quick-btn" onclick="quickAsk('¿Qué bebida me recomiendas?')">🍹 Bebida</button>
+    <button class="quick-btn" onclick="quickAsk('¿Qué día debo ir?')">📅 ¿Cuándo?</button>
+    <button class="quick-btn" onclick="quickAsk('¿Qué suena hoy?')">🎵 Música</button>
+    <button class="quick-btn" onclick="quickAsk('¿Cómo llego?')">📍 Llegar</button>
+    <button class="quick-btn" onclick="quickAsk('Quiero reservar VIP')">💎 VIP</button>
+  </div>
+  <div class="chat-input-wrap">
+    <input type="text" id="chatInput" placeholder="Pregúntame algo..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button onclick="sendChat()">ENVIAR</button>
+  </div>
+</div>
+
+<audio id="audioPlayer" preload="none"></audio>
+
+<script>
+// ===== DATA =====
+const TRACKS = [
+  { name:"Bad Guy", artist:"Billie Eilish", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", bpm:135 },
+  { name:"Noche de Fiesta", artist:"DJ Brut Master", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", bpm:128 },
+  { name:"Electric Feel", artist:"MGMT", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3", bpm:118 },
+  { name:"Blinding Lights", artist:"The Weeknd", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3", bpm:171 },
+  { name:"Con Calma", artist:"Daddy Yankee", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3", bpm:92 },
+  { name:"Lean On", artist:"Major Lazer", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3", bpm:98 },
+  { name:"Levels", artist:"Avicii", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3", bpm:126 },
+  { name:"Gasolina", artist:"Daddy Yankee", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3", bpm:102 },
+];
+
+const SCHEDULE = [
+  { day:"LUN", label:"Lunes", open:false },
+  { day:"MAR", label:"Martes", open:false },
+  { day:"MIÉ", label:"Miércoles", open:true, from:"22:00", to:"04:00", tag:"Ladies Night", tagClass:"cool" },
+  { day:"JUE", label:"Jueves", open:true, from:"22:00", to:"04:00", tag:"Throwback", tagClass:"cool" },
+  { day:"VIE", label:"Viernes", open:true, from:"23:00", to:"06:00", tag:"🔥 HOT", tagClass:"hot" },
+  { day:"SÁB", label:"Sábado", open:true, from:"23:00", to:"07:00", tag:"⚡ MEGA", tagClass:"mega" },
+  { day:"DOM", label:"Domingo", open:true, from:"21:00", to:"03:00", tag:"Sunrise", tagClass:"cool" },
+];
+
+// ===== STATE =====
+let currentTrack = -1;
+let isPlaying = false;
+const audio = document.getElementById("audioPlayer");
+let colorInterval = null;
+let beatIdx = 0;
+const beats = ["beat1","beat2","beat3","beat4"];
+
+// ===== INIT =====
+buildPlaylist();
+buildSchedule();
+checkOpen();
+
+function buildPlaylist() {
+  const grid = document.getElementById("playlistGrid");
+  TRACKS.forEach((t,i) => {
+    const btn = document.createElement("button");
+    btn.className = "track-btn";
+    btn.id = `track-${i}`;
+    btn.innerHTML = `<span class="tnum">${String(i+1).padStart(2,'0')}</span>${t.name}<br><span style="opacity:0.5;font-size:0.65rem">${t.artist}</span>`;
+    btn.onclick = () => playTrack(i);
+    grid.appendChild(btn);
+  });
+}
+
+function buildSchedule() {
+  const today = new Date().getDay(); // 0=Sun
+  const dayMap = [6, 0, 1, 2, 3, 4, 5]; // map JS day to our array idx
+  const grid = document.getElementById("scheduleGrid");
+  SCHEDULE.forEach((d,i) => {
+    const card = document.createElement("div");
+    const isToday = dayMap[today] === i;
+    card.className = `day-card ${d.open ? "open-day" : "closed-day"} ${isToday ? "today-highlight" : ""}`;
+    card.innerHTML = `
+      <span class="day-name">${d.day}</span>
+      ${d.open
+        ? `<div class="day-hours">⏰ ${d.from} – ${d.to}</div>
+           <div class="day-tag ${d.tagClass}">${d.tag}</div>`
+        : `<div class="day-closed">CERRADO</div>`}
+      ${isToday ? `<div class="day-tag hot">HOY</div>` : ""}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function checkOpen() {
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun
+  const h = now.getHours();
+  const dayMap = [6,0,1,2,3,4,5];
+  const idx = dayMap[day];
+  const sch = SCHEDULE[idx];
+  const badge = document.getElementById("openBadge");
+  const openText = document.getElementById("openText");
+  const openHours = document.getElementById("openHours");
+
+  if(sch.open) {
+    const fromH = parseInt(sch.from);
+    const toH = parseInt(sch.to);
+    const afterOpen = h >= fromH || (toH < fromH && h < toH);
+    if(afterOpen) {
+      badge.textContent = "🟢";
+      badge.className = "open-badge open";
+      openText.textContent = "ABIERTO AHORA";
+      openText.style.color = "var(--c2)";
+      openHours.textContent = `Hasta las ${sch.to}`;
+    } else {
+      badge.textContent = "🟡";
+      badge.className = "open-badge";
+      openText.textContent = "ABRE HOY";
+      openText.style.color = "var(--c3)";
+      openHours.textContent = `Desde las ${sch.from}`;
+    }
+  } else {
+    badge.textContent = "🔴";
+    badge.className = "open-badge closed";
+    openText.textContent = "CERRADO HOY";
+    openText.style.color = "var(--c1)";
+    openHours.textContent = "Próxima apertura: Miércoles";
+  }
+}
+
+// ===== PLAYER =====
+function playTrack(i) {
+  document.querySelectorAll(".track-btn").forEach(b => b.classList.remove("active"));
+  const btn = document.getElementById(`track-${i}`);
+  if(btn) btn.classList.add("active");
+
+  currentTrack = i;
+  const t = TRACKS[i];
+  audio.src = t.url;
+  audio.volume = document.getElementById("volSlider").value;
+  audio.play().catch(()=>{});
+  isPlaying = true;
+
+  document.getElementById("trackName").textContent = t.name;
+  document.getElementById("trackArtist").textContent = t.artist;
+  document.getElementById("vinyl").classList.add("playing");
+  document.getElementById("playBtn").textContent = "⏸ PAUSA";
+  document.querySelectorAll(".eq-bar").forEach(b => b.classList.remove("paused"));
+  document.body.classList.add("music-on");
+
+  startColorSync();
+}
+
+function togglePlay() {
+  if(currentTrack === -1) { playTrack(0); return; }
+  if(isPlaying) {
+    audio.pause();
+    isPlaying = false;
+    document.getElementById("vinyl").classList.remove("playing");
+    document.getElementById("playBtn").textContent = "▶ PLAY";
+    document.querySelectorAll(".eq-bar").forEach(b => b.classList.add("paused"));
+    stopColorSync();
+    document.body.classList.remove("music-on");
+  } else {
+    audio.play().catch(()=>{});
+    isPlaying = true;
+    document.getElementById("vinyl").classList.add("playing");
+    document.getElementById("playBtn").textContent = "⏸ PAUSA";
+    document.querySelectorAll(".eq-bar").forEach(b => b.classList.remove("paused"));
+    startColorSync();
+    document.body.classList.add("music-on");
+  }
+}
+
+function nextTrack() {
+  const next = (currentTrack + 1) % TRACKS.length;
+  playTrack(next);
+}
+function prevTrack() {
+  const prev = (currentTrack - 1 + TRACKS.length) % TRACKS.length;
+  playTrack(prev);
+}
+function setVolume(v) { audio.volume = v; }
+
+audio.onended = () => nextTrack();
+
+function startColorSync() {
+  if(colorInterval) clearInterval(colorInterval);
+  colorInterval = setInterval(() => {
+    document.body.className = document.body.className.replace(/beat\d/g,"").trim();
+    beatIdx = (beatIdx+1)%beats.length;
+    document.body.classList.add(beats[beatIdx]);
+    document.body.classList.add("music-on");
+    // strobe flash on beat
+    if(Math.random() > 0.7) {
+      const s = document.getElementById("strobe");
+      s.style.opacity = "0.08";
+      setTimeout(()=>{ s.style.opacity="0"; }, 80);
+    }
+  }, 800);
+}
+
+function stopColorSync() {
+  clearInterval(colorInterval);
+  colorInterval = null;
+  document.body.className = document.body.className.replace(/beat\d/g,"").trim();
+}
+
+function requestSong() {
+  const val = document.getElementById("songRequest").value.trim();
+  if(!val) return;
+  showToast(`🎵 "${val}" — Solicitud enviada al DJ!`);
+  document.getElementById("songRequest").value = "";
+}
+
+// ===== RESERVATION =====
+function submitReservation() {
+  const nombre = document.getElementById("resNombre").value.trim();
+  const tel = document.getElementById("resTel").value.trim();
+  const fecha = document.getElementById("resFecha").value;
+  const personas = document.getElementById("resPersonas").value;
+  const mesa = document.getElementById("resMesa").value;
+  if(!nombre||!tel||!fecha||!personas||!mesa) {
+    showToast("⚠️ Por favor llena todos los campos obligatorios");
+    return;
+  }
+  showToast(`✅ ¡Reservación confirmada, ${nombre}! Te contactaremos al ${tel}`);
+  ["resNombre","resTel","resFecha","resPersonas","resNotas"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("resMesa").value = "";
+  document.getElementById("resOcasion").value = "";
+}
+
+// ===== TOAST =====
+function showToast(msg, duration=3500) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), duration);
+}
+
+// ===== AI ASSISTANT =====
+function toggleAssistant() {
+  const panel = document.getElementById("assistant-panel");
+  panel.classList.toggle("open");
+  if(panel.classList.contains("open") && document.getElementById("chatMessages").children.length===0) {
+    addMsg("bot", "¡Bienvenid@ a NEON BRUT! 🔥 Soy tu asistente de noche. Puedo recomendarte bebidas, canciones, decirte cuándo ir, cómo reservar y todo lo que necesitas para tener la mejor noche. ¿En qué te ayudo?");
+  }
+}
+
+function quickAsk(q) {
+  document.getElementById("chatInput").value = q;
+  sendChat();
+}
+
+function addMsg(role, text) {
+  const div = document.createElement("div");
+  div.className = `msg ${role}`;
+  div.textContent = text;
+  const msgs = document.getElementById("chatMessages");
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+async function sendChat() {
+  const input = document.getElementById("chatInput");
+  const q = input.value.trim();
+  if(!q) return;
+  input.value = "";
+  addMsg("user", q);
+
+  const typing = document.createElement("div");
+  typing.className = "msg-typing";
+  typing.textContent = "⚡ ⚡ ⚡";
+  document.getElementById("chatMessages").appendChild(typing);
+  document.getElementById("chatMessages").scrollTop = 9999;
+
+  const systemPrompt = `Eres el asistente de NEON BRUT CLUB, una discoteca brutalista en CDMX. Eres experto en bebidas alcohólicas, música de antro y consejos de vida nocturna. Responde SIEMPRE en español, de forma energética, breve (máx 3 párrafos cortos), con algún emoji. 
+
+INFO DEL CLUB:
+- Horarios: Miércoles (Ladies Night) 22:00-04:00, Jueves 22:00-04:00, Viernes 23:00-06:00, Sábado 23:00-07:00, Domingo 21:00-03:00. Lunes y Martes CERRADO.
+- Entrada: Miércoles desde $60, Jueves $80, Viernes $120, Sábado $150. Ladies Night mujeres GRATIS miércoles.
+- Mejor día para ir: Sábado (más ambiente, DJ Brut Master, playlist MAXIMUM de urban y reggaeton). Para electrónica: Viernes con DJ Marco Z.
+- Bebidas destacadas: Neon Shot (vodka+blue curaçao) $110, Brut Fizz (champagne) $140, Dark Matter (whisky+amaro) $130, Energy Rush (vodka+redbull) $100.
+- Recomendaciones de bebidas: Para empezar la noche → Beer o Energy Rush. Para ponerse en ambiente → Neon Shot o Fire Starter. Para VIP → Brut Fizz o Dark Matter. Para bailar toda la noche → Energy Rush o Neon Shot.
+- VIP: Mesa desde $800, incluye zona exclusiva. Pack 3 botellas $1800.
+- Ubicación: Av. Insurgentes Sur 1602, Metro Zapata (L3). Valet parking $80.
+- Código de vestimenta: Casual-formal, no shorts ni tenis deportivos.
+- Menú hamburguesas: The Brut $160, Neon Fire $180 (picante), Blackout $240 (VIP con trufa), Green Beat $155 (veggie), Fried Soul $150.
+- Para reservar: llenar formulario en la página o llamar al +52 55 8800 1234.
+- Playlists: Mié=Pop Latino/Reggaeton, Jue=2000s/Rock español, Vie=EDM/Tech House, Sáb=Urban/Reggaeton/Trap, Dom=Afrobeats/Latin House.
+
+Da consejos específicos y personalizados. Si preguntan qué día ir, pregunta qué música les gusta. Si piden bebida, pregunta su preferencia. Sé el mejor guía de antro.`;
+
+  try {
+    const history = [];
+    const allMsgs = document.querySelectorAll(".msg");
+    allMsgs.forEach(m => {
+      if(m.classList.contains("user")) history.push({role:"user", content:m.textContent});
+      else if(m.classList.contains("bot")) history.push({role:"assistant", content:m.textContent});
+    });
+
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        system: systemPrompt,
+        messages: history.length > 0 ? history : [{role:"user", content:q}]
+      })
+    });
+    const data = await response.json();
+    typing.remove();
+    const text = data.content?.[0]?.text || "¡Ups! No pude procesar eso. ¡Pero ven al club y te ayudo en persona! 🔥";
+    addMsg("bot", text);
+  } catch(e) {
+    typing.remove();
+    addMsg("bot", "¡Ups! Algo falló. Pero aquí mis tips rápidos: 🍹 Para bailar toda la noche → Energy Rush. 📅 Mejor día → Sábado. 🎵 Mejor música → Viernes EDM o Sábado Reggaeton. ¡Nos vemos en el club! ⚡");
+  }
+}
+</script>
+</body>
+</html>
